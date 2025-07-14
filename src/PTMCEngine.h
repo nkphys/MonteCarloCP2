@@ -110,7 +110,12 @@ void PTMCEngine::Initialize_O3_Params(){
 
     for(int Ti=0;Ti<N_temperature_slices;Ti++){
         for(int i=0;i<ns_;i++){
+            if(SiteTags[i]=="O3"){
             theta_O3[Ti][i] = PI*random1();
+            }
+            if(SiteTags[i]=="O2"){
+                theta_O3[Ti][i] = PI*0.5;
+            }
             phi_O3[Ti][i] = 2.0*PI*random1();
         }
     }
@@ -118,6 +123,7 @@ void PTMCEngine::Initialize_O3_Params(){
     // Update_Dvecs();
 
 }
+
 
 void PTMCEngine::Tag_Sites(){
 
@@ -790,7 +796,7 @@ complex<double> PTMCEngine::GetLocalOprExp(string opr_str, int opr_site, int Ti)
 
 
     }
-    else if(SiteTags[opr_site]=="O3"){
+    else if(SiteTags[opr_site]=="O3" || SiteTags[opr_site]=="O2"){
 
         if(opr_str == "Sz"){
             value = SiteSpinVal[opr_site]*cos(theta_O3[Ti][opr_site]);
@@ -819,6 +825,7 @@ complex<double> PTMCEngine::GetLocalOprExp(string opr_str, int opr_site, int Ti)
             value = SiteSpinVal[opr_site]*cos(theta_O3[Ti][opr_site])*SiteSpinVal[opr_site]*cos(theta_O3[Ti][opr_site]);
         }
         else{
+            cout<<"used opr = \""<<opr_str<<"\""<<endl;
             cout<<"Only Sz, Sx, Sy, Sp, Sm, Sx2, Sy2, Sz2 oprs allowed in O3 MonteCarlo"<<endl;
             assert(false);
         }
@@ -1051,6 +1058,13 @@ void PTMCEngine::FieldThrow(int site, int Ti)
         }
 
     }
+    else if(SiteTags[site]=="O2"){
+
+        phi_O3[Ti][site] += 2 * PI * (random1() - 0.5) * WindowSize;
+        if( phi_O3[Ti][site] < 0.0) {phi_O3[Ti][site] += 2.0*PI; }
+        if( phi_O3[Ti][site] >=2.0*PI) {phi_O3[Ti][site] -= 2.0*PI;}
+
+    }
     else{
         cout<<"SiteTag is not correct"<<endl;
         assert(false);
@@ -1196,6 +1210,7 @@ void PTMCEngine::RUN_MC()
     //	assert(false);
 
 
+    int MicrostatesPrinted=0;
 
     string ReplicaExchangeoutstr="ReplicaExchange.txt";
     ofstream ReplicaExchangeout(ReplicaExchangeoutstr.c_str());
@@ -1258,7 +1273,7 @@ void PTMCEngine::RUN_MC()
                         saved_Params[phi2_ind] = phi2_[Ti][i];
                         saved_Params[phi3_ind] = phi3_[Ti][i];
                     }
-                    else if(SiteTags[i]=="O3"){
+                    else if(SiteTags[i]=="O3" || SiteTags[i]=="O2"){
                         saved_Params[theta_O3_ind] = theta_O3[Ti][i];
                         saved_Params[phi_O3_ind] = phi_O3[Ti][i];
                     }
@@ -1319,7 +1334,7 @@ void PTMCEngine::RUN_MC()
                             phi2_[Ti][i] = saved_Params[phi2_ind];
                             phi3_[Ti][i] = saved_Params[phi3_ind];
                         }
-                        if(SiteTags[i]=="O3"){
+                        if(SiteTags[i]=="O3" || SiteTags[i]=="O2"){
                             theta_O3[Ti][i] = saved_Params[theta_O3_ind];
                             phi_O3[Ti][i] = saved_Params[phi_O3_ind];
                         }
@@ -1420,6 +1435,49 @@ void PTMCEngine::RUN_MC()
                         cout<<Confs_used<<" : Temperature, Cv :"<<setw(15)<<Temp_<<setw(15)<<std_E/(Parameters_.Boltzman_constant*Parameters_.Boltzman_constant*Temp_*Temp_)<<endl;
                     }
 
+
+                    //Printing Microstates
+
+                    if(MicrostatesPrinted<Parameters_.No_Of_Microscopic_States){
+
+
+                    int Ti_temp = Replica_Permutation[0];
+                    char temp_char2[50];
+                    sprintf(temp_char2, "%.10f", TemperatureReplicaSets[temp_set][Ti_temp]);
+                    string ObsOutFile_str="MicrostateNo_"+to_string(MicrostatesPrinted)+"_LocalObs_TemperatureSet"+ to_string(temp_set)+ "TemperatureValue"+ string(temp_char2) +".txt";
+                    string ObsOutFile_str2="MicrostateNo_"+to_string(MicrostatesPrinted)+"_ThetaPhi_TemperatureSet"+ to_string(temp_set)+ "TemperatureValue"+ string(temp_char2) +".txt";
+
+                    ofstream ObsOutFile(ObsOutFile_str.c_str());
+                    ObsOutFile<<"#site Sx Sy Sz Sx2 Sy2 Sz2  d1  d2  d3"<<endl;
+                    ofstream ObsOutFile2(ObsOutFile_str2.c_str());
+                    ObsOutFile2<<"#site theta phi momentsize"<<endl;
+                    for(int site=0;site<ns_;site++){
+
+                        if(SiteTags[site]=="O3"){
+                            ObsOutFile2<<site<<setw(15)<<theta_O3[Ti_temp][site]<<setw(15)<<phi_O3[Ti_temp][site]<<setw(15)<<SiteSpinVal[site]<<endl;
+                        }
+
+                        ObsOutFile<<site<<setw(15)<<GetLocalOprExp("Sx", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sx", site, Ti_temp).imag()<<setw(15)
+                                   <<GetLocalOprExp("Sy", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sy", site, Ti_temp).imag()<<setw(15)
+                                   <<GetLocalOprExp("Sz", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sz", site, Ti_temp).imag()<<setw(15)
+                                   <<GetLocalOprExp("Sx2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sx2", site, Ti_temp).imag()<<setw(15)
+                                   <<GetLocalOprExp("Sy2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sy2", site, Ti_temp).imag()<<setw(15)
+                                   <<GetLocalOprExp("Sz2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sz2", site, Ti_temp).imag();
+
+                        if(SiteTags[site]=="CP2"){
+                            ObsOutFile<<setw(15)
+                            <<GetLocalOprExp("d1", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("d1", site, Ti_temp).imag()<<setw(15)
+                            <<GetLocalOprExp("d2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("d2", site, Ti_temp).imag()<<setw(15)
+                            <<GetLocalOprExp("d3", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("d3", site, Ti_temp).imag();
+                        }
+
+                        ObsOutFile<<endl;
+                    }
+
+                    MicrostatesPrinted +=1;
+                    }
+
+
                 }
 
                 /*
@@ -1431,6 +1489,11 @@ void PTMCEngine::RUN_MC()
                 cout<<Confs_used<<" : Temperature, Cv :"<<setw(15)<<Temp_<<setw(15)<<std_E/(Parameters_.Boltzman_constant*Parameters_.Boltzman_constant*Temp_*Temp_)<<endl;
             }
             */
+
+
+
+
+
 
 
             }
@@ -1502,29 +1565,7 @@ void PTMCEngine::RUN_MC()
         }
 
 
-        int Ti_temp = Replica_Permutation[0];
-        char temp_char2[50];
-        sprintf(temp_char2, "%.10f", TemperatureReplicaSets[temp_set][Ti_temp]);
-        string ObsOutFile_str="MicrostateLocalObs_TemperatureSet"+ to_string(temp_set)+ "TemperatureValue"+ string(temp_char) +".txt";
-        ofstream ObsOutFile(ObsOutFile_str.c_str());
-        ObsOutFile<<"#site Sx Sy Sz Sx2 Sy2 Sz2  d1  d2  d3"<<endl;
-        for(int site=0;site<ns_;site++){
-            ObsOutFile<<site<<setw(15)<<GetLocalOprExp("Sx", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sx", site, Ti_temp).imag()<<setw(15)
-            <<GetLocalOprExp("Sy", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sy", site, Ti_temp).imag()<<setw(15)
-            <<GetLocalOprExp("Sz", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sz", site, Ti_temp).imag()<<setw(15)
-            <<GetLocalOprExp("Sx2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sx2", site, Ti_temp).imag()<<setw(15)
-            <<GetLocalOprExp("Sy2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sy2", site, Ti_temp).imag()<<setw(15)
-            <<GetLocalOprExp("Sz2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("Sz2", site, Ti_temp).imag();
 
-            if(SiteTags[site]=="CP2"){
-                ObsOutFile<<setw(15)
-                <<GetLocalOprExp("d1", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("d1", site, Ti_temp).imag()<<setw(15)
-                <<GetLocalOprExp("d2", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("d2", site, Ti_temp).imag()<<setw(15)
-                <<GetLocalOprExp("d3", site, Ti_temp).real()<<setw(15)<<GetLocalOprExp("d3", site, Ti_temp).imag();
-            }
-
-            ObsOutFile<<endl;
-        }
 
 
 

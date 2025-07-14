@@ -20,7 +20,7 @@ int main(){
     double tz=1.0;
 
     double U=20.0;
-    double JbyU=0.275;
+    double JbyU=0.20;
     double J;
     J=U*JbyU;
 
@@ -29,8 +29,8 @@ int main(){
 
   //8x8 PBCxPBC--------------------------
 
-    int Lx=4;
-   int Ly=4;
+   int Lx=8;
+   int Ly=8;
    N=Lx*Ly;
    
    //index = x +y*Lx

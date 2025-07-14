@@ -3,8 +3,8 @@ RandomSeed=6
 Boltzman_constant=1.0
 
 
-File_SiteTags=SiteTags.dat
-GenericConnectionsFiles=4 H_SS_TT.dat H_SS_T.dat H_SS.dat H_TT.dat 
+File_SiteTags=SiteTagsO2.dat
+GenericConnectionsFiles=1 H_SS.dat 
 #5 Delta.dat H_L.dat H_Q.dat H_SL.dat H_SQ.dat
 
 SavingMicroscopicStates=1

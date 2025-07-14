@@ -9,7 +9,7 @@
 
 int main(){
 
-    double J=-1.0;
+    double J=1.0;
 
 
     //int L1=2; //X
@@ -63,8 +63,8 @@ int main(){
 
   //8x8 PBCxPBC--------------------------
  
-    int Lx=4;
-   int Ly=4;
+    int Lx=16;
+   int Ly=16;
    N=Lx*Ly;
    
    //index = x +y*Lx
