@@ -1,10 +1,10 @@
-Nsites=1024
-RandomSeed=6
+Nsites=64
+RandomSeed=1
 Boltzman_constant=1.0
 
 
-File_SiteTags=SiteTagsO3_32x32.dat
-GenericConnectionsFiles=1 H_SS_32x32.dat
+File_SiteTags=SiteTagsO3_8x8.dat
+GenericConnectionsFiles=1 H_SS.dat
 #5 Delta.dat H_L.dat H_Q.dat H_SL.dat H_SQ.dat
 
 SavingMicroscopicStates=1
@@ -14,8 +14,9 @@ Cooling=3
 
 #cooling=3 : PTMC
 #info = No.OfReplicasSet No.OfReplicasInASet SwappingAfterMCSweeps 
-Replica_Info=1 4 50
-Replica_Temperatures=0.0001 0.001 0.005 0.01
+Replica_Info=1 1 50
+Replica_Temperatures=0.00001
+#1.0 0.5 0.2 0.1 0.01 0.001 0.0001
 #0.02 0.03 0.04 
 
 #2.0 1.8 1.6 1.4 1.2 1.0 0.9 0.8 0.7 0.6 0.5 0.4 0.3 0.2 0.15 0.1 0.09 0.08 0.07 0.06 0.05 0.04 0.03 0.02 0.018 0.016 0.014 0.012 0.01 0.009 0.008 0.007 0.006 0.005 0.004 0.003 0.002 0.001 0.0005 0.0001
@@ -28,13 +29,14 @@ Temperature_max=1.2
 dTemperature=0.01
 
 #cooling=2
-Temperature_Values=46 5.0 2.0 1.0 0.8 0.6 0.5 0.4 0.38 0.36 0.34 0.32 0.3 0.28 0.26 0.24 0.22 0.2 0.18 0.15 0.14 0.13 0.12 0.11 0.1 0.09 0.08 0.07 0.06 0.05 0.04 0.03 0.025 0.02 0.018 0.016 0.014 0.012 0.01 0.008 0.007 0.005 0.003 0.002 0.001 0.0001 0.00001
+Temperature_Values=2 1.0 0.001
+#46 5.0 2.0 1.0 0.8 0.6 0.5 0.4 0.38 0.36 0.34 0.32 0.3 0.28 0.26 0.24 0.22 0.2 0.18 0.15 0.14 0.13 0.12 0.11 0.1 0.09 0.08 0.07 0.06 0.05 0.04 0.03 0.025 0.02 0.018 0.016 0.014 0.012 0.01 0.008 0.007 0.005 0.003 0.002 0.001 0.0001 0.00001
 
 #cooling=0
 Temperature=0.00001
 
 Metropolis_Algo=1
-MaxMCsweeps=60000
+MaxMCsweeps=20000
 Last_n_sweeps_for_measurement=10
 Measurement_after_each_m_sweeps=5
 

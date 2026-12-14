@@ -1,46 +1,23 @@
-# Platform: linux
-# Model:    3 Orbital Hubbard Model for Pnictides
-# Method:   Monte Carlo-Mean Field
-
-EXENAME  = MC_CP2
-### ------ Personal PC compilation ------------
-CXX     = g++
-CPPFLAGS = -std=c++11
-LDFLAGS  = -llapack -lblas
-
-### ------ Newton compilation ------------
-### MUST USE: module load gcc/4.8.2
-#CXX = icpc  ### Or use g++ (both works!)
-#CPPFLAGS = -std=c++11
-#LDFLAGS = /data/apps/lapack/3.5.0/lib/liblapack.a /data/apps/lapack/3.5.0/lib/libblas.a -lgfortran
-
-# LDFLAGS  = -L$(MKLROOT)/lib/intel64 -lmkl_intel_lp64 -lmkl_sequential -lmkl_core  -L$(INTELROOT)/lib/intel64 -lpthread
-# LDFLAGS  = -L$(MKLROOT)/lib/intel64  -lmkl_intel_thread -lmkl_core -lmkl_intel_lp64  -lm  -liomp5  -qopenmp -lpthread
-#LDFLAGS  =  /opt/intel/mkl/lib/libmkl_core.a  /opt/intel/mkl/lib/libmkl_intel_lp64.a  /opt/intel/mkl/lib/libmkl_intel_thread.a -ldl -lpthread -lm -I/opt/intel/mkl/include -qopenmp -liomp5
-### --- turn on for production -----------
-#CPPFLAGS += -Isrc  #### Look inside the src folder for header files
-#CPPFLAGS += -Wall -Werror -Wextra #### Enable warnings and treat warnings as errors
-#CPPFLAGS += -DNDEBUG #### This disables debugging
-#CPPFLAGS += -O3 #### Optimization level here
-#STRIP_COMMAND = strip #### "strips off" all the debugging lines of executable
-
-### --- turn on for debugging -----------
+CXX = g++
+EXENAME ?= MC_CP2
+CXXFLAGS ?= -O3 -std=c++11
 CPPFLAGS += -Isrc
-#CPPFLAGS += -Wall -Werror -Wextra #### This enables warnings with extra debugging
-#CPPFLAGS += -g3 #### link gdb to file system of program
-CPPFLAGS += -O3 #### Reduce compilation time and make debugging produce the expected results.
-CPPFLAGS += -fopenmp
-STRIP_COMMAND = true #### Keeps lines in the executable for debugging
+OPENMP ?= 1
+ifeq ($(OPENMP),1)
+CXXFLAGS += -fopenmp
+endif
 
-$(EXENAME): clean main.o 
-	$(CXX) $(CPPFLAGS) -o $(EXENAME)  main.o $(LDFLAGS) 
-	$(STRIP_COMMAND) $(EXENAME)
-	cp MC_CP2 EnergyAnsatz
-#cp sf observe
-
+.PHONY: all clean test
 all: $(EXENAME)
-	 
-clean:
-	rm -f $(EXENAME) *.o
 
-######## End of Makefile ########
+$(EXENAME): main.cpp $(wildcard src/*.h)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) main.cpp -o $@ $(LDFLAGS) $(LDLIBS)
+
+EnergyAnsatz: $(EXENAME)
+	cp $(EXENAME) EnergyAnsatz
+
+test:
+	python3 tests/test_mc.py
+
+clean:
+	rm -f $(EXENAME) EnergyAnsatz main.o

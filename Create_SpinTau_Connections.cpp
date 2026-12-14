@@ -15,16 +15,17 @@ int main(){
     string SpinTag="O3";
     string TauTag="O3";    
 
-    double tx=0.6;
-    double ty=0.6;
+    double tx=0.7;
+    double ty=0.7;
     double tz=1.0;
 
-    double U=20.0;
-    double JbyU=0.20;
+    double U=10.0;
+    double JbyU=0.18;
     double J;
     J=U*JbyU;
 
-
+    double lambda_ST=0.04;
+    double Bx=0.04;
     int N; 
 
   //8x8 PBCxPBC--------------------------
@@ -59,6 +60,11 @@ int main(){
    
   //-----------------------------------------
 
+    string H_SConnfile_str = "H_S.dat";
+    ofstream H_SConn_file_stream(H_SConnfile_str.c_str());
+
+    string H_STConnfile_str = "H_ST.dat";
+    ofstream H_STConn_file_stream(H_STConnfile_str.c_str());
 
     string H_SSConnfile_str = "H_SS.dat";
     ofstream H_SSConn_file_stream(H_SSConnfile_str.c_str());
@@ -101,6 +107,36 @@ int main(){
     string str_temp;
 
     double fac_dir;
+
+
+    //Bx X Sx
+    for(int site=0;site<N;site++){
+
+            Mat_1_string SS_type;
+            SS_type.push_back("Sx");
+
+            for(int type=0;type<SS_type.size();type++){
+            H_SConn_file_stream<<"1 "<<SS_type[type]<<" ";
+            H_SConn_file_stream<<site<<" "<<1.0*Bx<<endl;
+                }
+
+    }
+
+
+    //H_ST = -2 x lambda_SOC x Tau_y x Sz 
+    for(int site=0;site<N;site++){
+
+            Mat_1_string SS_type;
+            SS_type.push_back("Sz Sy");
+
+            for(int type=0;type<SS_type.size();type++){
+            H_STConn_file_stream<<"2 "<<SS_type[type]<<" ";
+            H_STConn_file_stream<<site<<" "<<site+N<<" "<<-2.0*lambda_ST<<endl;
+                }
+
+    }
+
+
 
     //H_SSTT + H_TT
     for(int neigh_type=0;neigh_type<Neigh_type.size();neigh_type++){

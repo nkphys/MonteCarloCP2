@@ -1,0 +1,55 @@
+{
+  "shape_cells": [
+    4,
+    4,
+    4
+  ],
+  "number_of_cells": 64,
+  "number_of_sites": 512,
+  "representation": "O3",
+  "spin_length": 2.5,
+  "parameter_status": "example",
+  "energy_units": "arbitrary",
+  "boundaries": [
+    "PBC",
+    "PBC",
+    "PBC"
+  ],
+  "counts": {
+    "J": 1024,
+    "J11": 256,
+    "J22": 256,
+    "J1b": 256,
+    "J2b": 256,
+    "mu1": 256,
+    "mu2": 256
+  },
+  "exchange_bonds": 2048,
+  "connection_terms": 6656,
+  "couplings": {
+    "J": 3.3,
+    "J11": 0.047,
+    "J22": 0.047,
+    "J1b": 0.03,
+    "J2b": 0.38,
+    "mu1": 0.035,
+    "mu2": 0.035
+  },
+  "temperatures": [
+    10.0,
+    5.0,
+    2.0,
+    1.5,
+    1.0,
+    0.5,
+    0.2,
+    0.1,
+    0.01,
+    0.001
+  ],
+  "mc_mode": "standard",
+  "replica_sets": 10,
+  "replicas_per_set": 1,
+  "basis_sha256": "35a2b85ee407f55d9c6248c4e5988a0d540d60c349d37a3ed64cbbf76416af61",
+  "unit_cell_bonds_sha256": "d678452e049336e42c18d83c499e3a1e47f4c3582d48a8654df8aded14f04fd4"
+}

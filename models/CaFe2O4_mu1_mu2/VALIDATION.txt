@@ -1,0 +1,67 @@
+2026-12-14 static spin structure factor
+
+For 2 x 3 x 2 cells, validate.py shifted the Fe2 offset and reversed the
+coordinate file rows. An independent sum over three saved configurations
+gave a maximum component error of 1.28e-12 across 595 momenta at each of
+two temperatures. The q=0 check passed for standard cooling and PTMC.
+For both 512-site runs all six files contained 2,673 distinct momenta.
+The spectra passed inversion symmetry, component-sum and q=0 checks.
+
+2026-12-14 standard MC cooling
+
+The default 4 x 4 x 4 input ran in a temporary directory with all 512 sites
+and four site threads. Cooling=3 and Replica_Info=6 1 10 gave one replica
+at each of 2.0, 1.0, 0.5, 0.2, 0.1 and 0.01 in sequence. No swaps occurred.
+Each temperature produced 200 measurements in 10,000 sweeps and two saved
+microstates in both LocalObs and ThetaPhi formats. All validate.py checks
+passed, including a separate four-replica PTMC case and the run launcher.
+These checks verify operation. Equilibration depends on the physical model.
+
+Model validation on 2026-12-13; temporary smoke runs, not production equilibration.
+
+Sites = 512, replicas = 4, parallel mode = replicas
+Correlation_Mode = none
+Interaction terms = 6656
+A E/cell = -15.52 (matches PDF)
+B E/cell = -19.52 (matches PDF)
+C E/cell = 7.68 (matches PDF)
+D E/cell = 0.48 (matches PDF)
+X E/cell = 17 (matches PDF)
+G E/cell = 0.48 (matches PDF)
+F E/cell = 16.48 (matches PDF)
+Y E/cell = 0.68 (matches PDF)
+All eight states passed in the actual C++ engine
+PASS: requested_4x4x4
+Sites = 240, replicas = 4, parallel mode = replicas
+Correlation_Mode = none
+Interaction terms = 3120
+A E/cell = 32 (matches PDF)
+B E/cell = 44 (matches PDF)
+C E/cell = -28.25 (matches PDF)
+D E/cell = -25.25 (matches PDF)
+X E/cell = -41 (matches PDF)
+G E/cell = -3 (matches PDF)
+F E/cell = -42 (matches PDF)
+Y E/cell = -2.25 (matches PDF)
+All eight states passed in the actual C++ engine
+PASS: noncubic_S_2_5
+Sites = 192, replicas = 4, parallel mode = replicas
+Correlation_Mode = none
+Interaction terms = 2496
+A E/cell = -15.96 (matches PDF)
+B E/cell = -19.96 (matches PDF)
+C E/cell = 7.24 (matches PDF)
+D E/cell = 0.04 (matches PDF)
+X E/cell = 17 (matches PDF)
+G E/cell = 0.04 (matches PDF)
+F E/cell = 16.04 (matches PDF)
+Y E/cell = 0.52 (matches PDF)
+All eight states passed in the actual C++ engine
+PASS: equal_anisotropy
+PASS: odd_periodic_sites
+PASS: open_boundaries
+PASS: run launcher, saved input/executable and snapshot postprocessing
+PASS: exact A/B/G/FM order-parameter normalizations
+PASS: all model, engine, launcher and analysis checks
+
+PASS: smoke test of the exact prepared 512-site input files with all 12 replicas; only the sweep/measurement controls were shortened in a temporary copy. All 12 temperatures produced 3 measurements; energy checked every sweep.

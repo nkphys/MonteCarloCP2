@@ -1,0 +1,52 @@
+# CaFe2O4: model with two independent single-ion anisotropies.
+# EXAMPLE NUMBERS ONLY: the source document supplies no numerical fit.
+# Change the seven couplings and S to the values appropriate to your model.
+ParameterStatus=example
+Energy_units=arbitrary
+
+# Unit-cell counts along crystallographic a, b, c. Eight Fe sites per cell.
+La=4
+Lb=4
+Lc=4
+Boundary_a=PBC
+Boundary_b=PBC
+Boundary_c=PBC
+
+# Classical O3 spin length; the PDF permits the unit-vector convention S=1.
+S=1.0
+J=1.0
+J11=0.2
+J22=0.3
+J1b=-0.1
+J2b=-0.15
+mu1=0.05
+mu2=0.08
+
+# Same energy units for J, mu and kB*T. With kB=1, T is in energy units.
+# Positive J is antiferromagnetic. Positive mu is easy-axis along b.
+Boltzman_constant=1.0
+
+# Cooling=3. Replica_Info gives sets, replicas per set, swap interval.
+# For standard MC use N 1 10 and list N temperatures in cooling order.
+Replica_Info=6 1 10
+Temperatures=2.0 1.0 0.5 0.2 0.1 0.01
+
+RandomSeed=1
+NProcessors=4
+# Parallelize sites for standard MC or replicas for PTMC.
+Parallel_Mode=sites
+
+WindowSize=0.2
+MaxMCsweeps=10000
+Last_n_sweeps_for_measurement=200
+Measurement_after_each_m_sweeps=10
+EnergyCheckGap=1000
+ProgressGap=1000
+SavingMicroscopicStates=1
+NoOfMicroscopicStates=2
+# full writes every spin pair at each standard MC temperature or PTMC index 0.
+Correlation_Mode=none
+
+# Static S(Q) reads the Fe positions from Coordinates.dat in each run.
+# Inclusive Hmin Hmax Kmin Kmax Lmin Lmax, in reciprocal lattice units.
+StructureFactor_Range=-1 1 -1 1 -4 4

@@ -9,8 +9,9 @@
 
 int main(){
 
-    double J=1.0;
-
+    double J1=1.0;
+    double J2=1.2;
+    double J3=0.0;
 
     //int L1=2; //X
     //int L2=2; //Y
@@ -63,13 +64,19 @@ int main(){
 
   //8x8 PBCxPBC--------------------------
  
-    int Lx=16;
-   int Ly=16;
+    int Lx=8;
+   int Ly=8;
    N=Lx*Ly;
    
    //index = x +y*Lx
    Mat_1_int Bonds_Ytype_site1, Bonds_Ytype_site2;
    Mat_1_int Bonds_Xtype_site1, Bonds_Xtype_site2;
+
+   Mat_1_int Bonds_XpYtype_site1, Bonds_XpYtype_site2;
+   Mat_1_int Bonds_XmYtype_site1, Bonds_XmYtype_site2;
+
+   Mat_1_int Bonds_2Ytype_site1, Bonds_2Ytype_site2;
+   Mat_1_int Bonds_2Xtype_site1, Bonds_2Xtype_site2;	
 
    int jx,jy,site_j,site_i;
    for(int ix=0;ix<Lx;ix++){
@@ -88,6 +95,31 @@ int main(){
    site_j = jx + jy*Lx;
    Bonds_Ytype_site1.push_back(site_i);Bonds_Ytype_site2.push_back(site_j);
 
+
+   //+2X neigh
+   jx=(ix+2)%Lx;
+   jy=iy;
+   site_j = jx + jy*Lx;
+   Bonds_2Xtype_site1.push_back(site_i);Bonds_2Xtype_site2.push_back(site_j);
+
+   //+2Y neigh
+   jy=(iy+2)%Ly;
+   jx=ix;
+   site_j = jx + jy*Lx;
+   Bonds_2Ytype_site1.push_back(site_i);Bonds_2Ytype_site2.push_back(site_j);
+
+
+   //+X+Y
+   jx=(ix+1)%Lx;
+   jy=(iy+1)%Ly;
+   site_j = jx + jy*Lx;
+   Bonds_XpYtype_site1.push_back(site_i);Bonds_XpYtype_site2.push_back(site_j);
+
+   //+X-Y
+   jx=(ix+1)%Lx;
+   jy=(iy-1+Ly)%Ly;
+   site_j = jx + jy*Lx;
+   Bonds_XmYtype_site1.push_back(site_i);Bonds_XmYtype_site2.push_back(site_j);
    }
    }
   //-----------------------------------------
@@ -119,9 +151,17 @@ int main(){
     Mat_1_string opr_str, opr_str2;
     Neigh_type.push_back("plusX");x_offset.push_back(1);y_offset.push_back(0);
     Neigh_type.push_back("plusY");x_offset.push_back(0);y_offset.push_back(1);
+    
+    Neigh_type.push_back("plusXplusY");
+    Neigh_type.push_back("plusXminusY");
+   
+  //  Neigh_type.push_back("plus2X");
+  //  Neigh_type.push_back("plus2Y");
+
     opr_str.push_back("y");opr_str.push_back("x");
     opr_str2.push_back("x");opr_str2.push_back("y");
 
+    double JExch;
 
     string str_temp;
 
@@ -133,11 +173,36 @@ int main(){
         if(Neigh_type[neigh_type]=="plusX"){
             Bonds_site1 = Bonds_Xtype_site1;
             Bonds_site2 = Bonds_Xtype_site2;
-        }
+       	    JExch=J1;
+       	}
         if(Neigh_type[neigh_type]=="plusY"){
             Bonds_site1 = Bonds_Ytype_site1;
             Bonds_site2 = Bonds_Ytype_site2;
+            JExch=J1;
+	}
+	/* 
+	if(Neigh_type[neigh_type]=="plus2X"){
+            Bonds_site1 = Bonds_2Xtype_site1;
+            Bonds_site2 = Bonds_2Xtype_site2;
+            JExch=J3;
         }
+        if(Neigh_type[neigh_type]=="plus2Y"){
+            Bonds_site1 = Bonds_2Ytype_site1;
+            Bonds_site2 = Bonds_2Ytype_site2;
+            JExch=J3;
+        }
+*/
+	if(Neigh_type[neigh_type]=="plusXplusY"){
+            Bonds_site1 = Bonds_XpYtype_site1;
+            Bonds_site2 = Bonds_XpYtype_site2;
+	    JExch=J2;
+        }
+	if(Neigh_type[neigh_type]=="plusXminusY"){
+            Bonds_site1 = Bonds_XmYtype_site1;
+            Bonds_site2 = Bonds_XmYtype_site2;
+	    JExch=J2;
+        }
+
 
         for(int bond_no=0;bond_no<Bonds_site1.size();bond_no++){
 
@@ -153,7 +218,7 @@ int main(){
             for(int type=0;type<3;type++){
                H_SSConn_file_stream<<"2 "<<SS_type[type]<<" ";
                H_SSConn_file_stream<<site<<" "<<site_neigh<<" ";
-               H_SSConn_file_stream<<fac[type]*J<<endl;
+               H_SSConn_file_stream<<fac[type]*JExch<<endl;
             }
 
         }

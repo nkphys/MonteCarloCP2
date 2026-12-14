@@ -1,0 +1,28 @@
+# CaFe2O4, two independent single-ion anisotropies, O3 representation
+# 6 x 6 x 6 cells; 1728 Fe sites; example parameters
+# Spin axes: x || a, z || b, y || -c. Positive mu is easy-axis.
+Nsites=1728
+File_SiteTags=SiteTags.dat
+File_Coordinates=Coordinates.dat
+# Hmin Hmax Kmin Kmax Lmin Lmax in reciprocal lattice units
+StructureFactor_Range=-1 1 -1 1 -4 4
+GenericConnectionsFiles=7 H_J.dat H_J11.dat H_J22.dat H_J1b.dat H_J2b.dat H_mu1.dat H_mu2.dat
+Metropolis_Algo=1
+Cooling=3
+Read_Seed_from_file=0
+# Replica_Info gives the number of sets, replicas per set and swap interval.
+Replica_Info=7 1 10
+Replica_Temperatures=2.0 1.0 0.5 0.2 0.1 0.01 0.001
+RandomSeed=1
+Boltzman_constant=1.0
+NProcessors=4
+Parallel_Mode=sites
+WindowSize=0.2
+MaxMCsweeps=20000
+Last_n_sweeps_for_measurement=1000
+Measurement_after_each_m_sweeps=10
+EnergyCheckGap=1000
+ProgressGap=1000
+SavingMicroscopicStates=1
+NoOfMicroscopicStates=2
+Correlation_Mode=none
